@@ -1,0 +1,308 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+
+\newcommand{\nirpdftitle}{Gross--Zagier at 40}
+\usepackage{import}
+\inputfrom{../../notes}{nir}
+% \usepackage[backend=biber,
+%     style=alphabetic,
+%     sorting=ynt
+% ]{biblatex}
+% \addbibresource{bib.bib}
+\setcounter{tocdepth}{2}
+
+\pagestyle{contentpage}
+
+\title{\'Etale Cohomology of Quasicoherent Sheaves}
+\author{Nir Elber}
+\date{December 2026}
+\usepackage{graphicx}
+\lhead{}
+% \rhead{\textit{GROSS--ZAGIER AT 40}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	We present two proofs of the fact that Zariski and \'etale cohomology of a quasicoherent sheaf agree. The first proof is more conceptual and relies on standard results. The second proof is more direct. These arguments were produced using ChatGPT.
+\end{abstract}
+
+\section{Quasicoherent Sheaves}
+We quickly review the construction of the relevant sheaves.
+\begin{proposition} \label{prop:get-qcoh}
+	Fix a quasicoherent sheaf $\mc F$ on a scheme $X$. Then the presheaf sending \'etale open objects $\iota\colon U\to X$ to
+	\[\mc F(U)\coloneqq\iota^*\mc F(U)\]
+	is in fact a sheaf. By abuse of notation, we may label this sheaf $\mc F\in\op{Sh}(X_{\mathrm{\acute et}})$.
+\end{proposition}
+We will prove this proposition, as an excuse to introduce descent.
+\begin{proof}
+	Fix a cover $\mc U$ of some \'etale open $U\to X$, and we would like to show that
+	\[\mc F(U)\to\prod_{V\in\mc U}\mc F(V)\rightrightarrows\prod_{V,V'\in\mc U}\mc F(V\times_UV')\]
+	is an equalizer sequence. Note that $\{\im\iota\}_{\iota\in\mc U}$ is a Zariski open cover of $U$, and $\mc F$ is already a Zariski sheaf, so we already have an exact sequence for such covers. By a suitable version of the Nine lemma, it is therefore enough to only consider covers of the form $\iota\colon V\to\iota(V)$.
+
+	In other words, we are reduced to checking the exactness of
+	\[\mc F(X)\to\mc F(U)\rightrightarrows\mc F(U\times_XU),\]
+	where $U\to X$ is some surjective \'etale cover. By again using Zariski covers to refine everything, we may assume that $U$ and $X$ are affine.
+
+	Thus, we may identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat, and we may write $\mc F=\widetilde M$, where $M$ is some $A$-module. The desired exactness now follows from descent.
+	\begin{lemma} \label{lem:descent}
+		Let $A\to B$ be a faithfully flat ring map. For any $A$-module $M$, the complex
+		\[0\to M\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots\]
+		is exact.
+	\end{lemma}
+	\begin{proof}[Sketch]
+		Because $A\to B$ is faithfully flat, we may check exactness after applying $-\otimes_AB$. However, $B\to B\otimes_AB$ admits a section (namely, multiplication), so one can exhibit an explicit null-homotopy-equivalence.
+		% This is a restatement of \'etale descent. Indeed, identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $A$, and the given cohomology groups arise from the complex
+		% \[0\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots.\]
+		% This complex is exact in positive degrees by faithfully flat descent.
+	\end{proof}
+	The lemma completes the proof.
+\end{proof}
+We are now ready to state our main result.
+\begin{theorem} \label{thm:main}
+	Fix a scheme $X$, and let $\mc F$ be a quasicoherent sheaf of abelian groups on $X$. For each index $i$, we have
+	\[\mathrm H^i(X_{\mathrm{\acute et}};\mc F)\cong\mathrm H^i(X_{\mathrm{Zar}};\mc F).\]
+	In fact, the isomorphism is induced by the natural restriction functor $\op{Sh}(X_{\mathrm{\acute et}})\to\op{Sh}(X_{\mathrm{Zar}})$.
+\end{theorem}
+
+\section{Proof with Spectral Sequences}
+Let's start with a conceptual proof, in which we will black-box standard results. We begin with a summary of the argument.
+\begin{enumerate}
+	\item Using the Leray spectral sequence, we can basically restrict to the case where $X$ is affine.
+	\item Using the \v{C}ech-to-derived spectral sequence, we can pass to \v{C}ech cohomology groups.
+	\item One can compute these \v{C}ech cohomology groups using \'etale descent.
+\end{enumerate}
+\begin{proof}[Proof of \Cref{thm:main}]
+	We proceed in several steps. To begin, we explain how to use the Leray spectral sequence to reduce ourselves to affine situations.
+	\begin{theorem}[Leray spectral sequence]
+		Fix a scheme $X$, and let $\pi_*\colon\op{Sh}(X_{\mathrm{\acute et}})\to\op{Sh}(X_{\mathrm{Zar}})$ denote the natural restriction. For each $\mc F\in\op{Sh}(X_{\mathrm{\acute et}})$, there is a functorial spectral sequence
+		\[E_2^{pq}=\mathrm H^p(X_{\mathrm{Zar}};\mathrm R^q\pi_*\mc F)\Rightarrow\mathrm H^{p+q}(X_{\mathrm{\acute et}};\mc F).\]
+	\end{theorem}
+	\begin{proof}[Sketch]
+		This is an instance of the Grothendieck composition of functors spectral sequence for the functors $\pi_*$ and $\Gamma\colon\op{Sh}(X_{\mathrm{Zar}})\to\mathrm{Ab}$. Notably, $\pi_*$ sends injective objects to injective objects because it admits an exact left adjoint $\pi^*$.
+	\end{proof}
+	Thus, it is enough to show that the Leray spectral sequence degenerates at $E_2$, for which it is enough to show that $\mathrm R^q\pi_*\mc F=0$ for $q>0$. For this, we recall the following calculation of higher direct images.
+	\begin{proposition} \label{prop:compute-direct-image}
+		Fix a scheme $X$, and let $\pi_*\colon\op{Sh}(X_{\mathrm{\acute et}})\to\op{Sh}(X_{\mathrm{Zar}})$ denote the natural restriction. For each $\mc F\in\op{Sh}(X_{\mathrm{\acute et}})$ and $q\ge0$, the sheaf $\mathrm R^q\pi_*\mc F$ is the Zariski sheafification of the presheaf
+		\[U\mapsto\mathrm H^q(U_{\mathrm{\acute et}};\pi_*\mc F).\]
+	\end{proposition}
+	\begin{proof}[Sketch]
+		Fix an injective resolution $\mc I^\bullet$ of $\mc F$. Then $\mathrm R^q\pi_*\mc F$ may be computed as a cohomology sheaf of the complex $\pi_*\mc I^\bullet$. The result follows by expanding out the construction of the quotient sheaf as the sheafification of the quotient presheaf.
+	\end{proof}
+	Thus, it is enough to show that $\mathrm H^q(U_{\mathrm{\acute et}};\mc F)=0$ on the base of affine (Zariski) open subsets $U\subseteq X$; we will do some approximation of this.
+
+	We will now attempt to pass to \v{C}ech cohomology. However, we will need a trick because there is no universal choice of cover $\mc U$ we can use to compute the entire group $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)$.\footnote{ChatGPT has provided an example of a finite open cover $\mc U$} Instead, we will have to use many covers; luckily, they can be chosen simply.
+	\begin{lemma} \label{lem:to-inj}
+		Fix an \'etale sheaf $\mc F$ on a scheme $X$ and an index $q>0$. Suppose that the restriction maps
+		\[\mathrm H^q(U'_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(U_{\mathrm{\acute et}};\mc F)\]
+		are injective for all affine \'etale covers $U\to U'$ of \'etale objects over $X$. Then $\mathrm R^q\pi_*\mc F=0$.
+	\end{lemma}
+	\begin{proof}
+		The moral is that sections in cohomology are \'etale-locally trivial. Choose some section of $\mathrm R^q\pi_*\mc F$, which we realize as a class $[s]$ of $\mathrm H^q(U'_{\mathrm{\acute et}};\mc F)$ for some affine \'etale $U'\to X$, and we would like to show that $s=0$.
+
+		By examining an injective resolution for $\mc F$, we find there an \'etale cover $U\to U'$ such that the cohomology class $[s]|_U$ vanishes. By passing from $U$ to athe disjoint union of a finite affine refinement, we may assume that $U'\to U$ is surjective, affine, and \'etale. Now, by construction, $s$ vanishes in $\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$, so the hypothesis now applies.
+	\end{proof}
+	It remains to show that such restriction maps $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$ are injective. We now use the \v{C}ech-to-derived spectral sequence to pass to \v{C}ech cohomology groups.
+	\begin{theorem}[\v{C}ech-to-derived spectral sequence] \label{thm:cech-to-derived}
+		Fix a scheme $X$, and let $\mc U$ be an \'etale covering of $X$. For each $\mc F\in\op{Sh}(X_{\mathrm{\acute et}})$, there is a spectral sequence
+		\[E_2^{pq}=\check{\mathrm H}^p(\mc U;\underline{\mathrm H}^q(\mc F))\Rightarrow\mathrm H^{p+q}(X_{\mathrm{\acute et}};\mc F).\]
+		Here, $\underline{\mathrm H}^q(\mc F)$ is the presheaf $U\mapsto\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$.
+	\end{theorem}
+	\begin{proof}[Sketch]
+		Choose an injective resolution $\mc I^\bullet$ of $\mc F$. Then this is the spectral sequence attached to the double complex $E_0^{pq}\coloneqq\check{C}^p(\mc U;\mc I^q)$. In particular, taking cohomology in the vertical direction first recovers the left-hand side, and taking cohomology in the horizontal direction first recovers the right-hand side.
+	\end{proof}
+	Unsurprisingly, we will use \Cref{thm:cech-to-derived} with the cover $f\colon U\to X$; the moral is that we will identify the restriction map $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$ with the composite $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to E_\infty^{0q}\subseteq E_1^{0q}$.
+	
+	For clarity, let's write out the relevant double complex: upon choosing an injective resolution $\mc I^\bullet$ of $\mc F$, we have the following.
+	% https://q.uiver.app/#q=WzAsMTEsWzAsMiwiXFxtYyBJXjAoVSkiXSxbMCwxLCJcXG1jIEleMShVKSJdLFswLDAsIlxcdmRvdHMiXSxbMSwxLCJcXG1jIEleMVxcbGVmdChVXntcXHRpbWVzX1gyfVxccmlnaHQpIl0sWzIsMSwiXFxtYyBJXjFcXGxlZnQoVV57XFx0aW1lc19YM31cXHJpZ2h0KSJdLFsxLDAsIlxcdmRvdHMiXSxbMiwwLCJcXHZkb3RzIl0sWzMsMSwiXFxjZG90cyJdLFszLDIsIlxcY2RvdHMiXSxbMSwyLCJcXG1jIEleMFxcbGVmdChVXntcXHRpbWVzX1gyfVxccmlnaHQpIl0sWzIsMiwiXFxtYyBJXjBcXGxlZnQoVV57XFx0aW1lc19YM31cXHJpZ2h0KSJdLFswLDldLFs5LDEwXSxbMTAsOF0sWzAsMV0sWzEsMl0sWzksM10sWzMsNV0sWzEwLDRdLFs0LDZdLFs0LDddLFsxLDNdLFszLDRdXQ==&macro_url=https%3A%2F%2Fraw.githubusercontent.com%2FdFoiler%2Fnotes%2Fmaster%2Fnir.tex
+	\[\begin{tikzcd}[cramped]
+		\vdots & \vdots & \vdots & \\
+		{\mc I^1(U)} & {\mc I^1\left(U^{\times_X2}\right)} & {\mc I^1\left(U^{\times_X3}\right)} & \cdots \\
+		{\mc I^0(U)} & {\mc I^0\left(U^{\times_X2}\right)} & {\mc I^0\left(U^{\times_X3}\right)} & \cdots
+		\arrow[from=2-1, to=1-1]
+		\arrow[from=2-1, to=2-2]
+		\arrow[from=2-2, to=1-2]
+		\arrow[from=2-2, to=2-3]
+		\arrow[from=2-3, to=1-3]
+		\arrow[from=2-3, to=2-4]
+		\arrow[from=3-1, to=2-1]
+		\arrow[from=3-1, to=3-2]
+		\arrow[from=3-2, to=2-2]
+		\arrow[from=3-2, to=3-3]
+		\arrow[from=3-3, to=2-3]
+		\arrow[from=3-3, to=3-4]
+	\end{tikzcd}\]
+	Taking vertical cohomology gives $E_1^{pq}=\mathrm H^q(U^{\times_Xp+1};\mc F)$. Thus, $E_\infty^{0q}$ embeds into $E_1^{0q}=\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$.
+	
+	We must now control the quotient $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to E_\infty^{0q}$. Well, the other terms of the associated graded are $E_\infty^{rs}$ for $r+s=q$. By an induction on $q$, we may assume $E_1^{rs}=0$ for $s\in\{1,2,\ldots,q-1\}$. Thus, it only remains to handle $E_\infty^{q0}$.
+	
+	Well, $E_2^{q0}=\check{\mathrm H}^q(\{U\to X\};\mc F)$, so it only remains to compute the \v{C}ech cohomology group
+	\[\check{\mathrm H}^q(\{U\to X\};\mc F)\stackrel?=0.\]
+	We now apply descent. Indeed, identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $A$. By unwinding all definitions, we find that $E_2^{q0}$ (for $q>0$) is a cohomology group of the descent complex in \Cref{lem:descent}, so we are done!
+	% By unwinding the definitions, Well, these groups arise from the cohomology of
+	% \[0\to\Gamma(U;\mc F)\to\Gamma\left(U^{\times_X2};\mc F\right)\to\Gamma\left(U^{\times_X3};\mc F\right)\to\cdots.\]
+	% Unwinding, one finds that this is exactly the exact sequence of \'etale descent: identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $A$, and the above sequence is
+	% \[0\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots,\]
+	% which is exact in positive degrees by faithfully flat descent.
+	% To avoid confusion, let's state what \'etale descent purchases for us.
+	% \begin{lemma} \label{lem:descent}
+	% 	Let $A\to B$ be a faithfully flat ring map. For any $A$-module $M$, the complex
+	% 	\[0\to M\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots\]
+	% 	is exact.
+	% \end{lemma}
+	% \begin{proof}
+	% 	Because $A\to B$ is faithfully flat, we may check exactness after applying $-\otimes_AB$. However, $B\to B\otimes_AB$ admits a section (namely, multiplication), so one can exhibit an explicit null-homotopy-equivalence.
+	% 	% This is a restatement of \'etale descent. Indeed, identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $A$, and the given cohomology groups arise from the complex
+	% 	% \[0\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots.\]
+	% 	% This complex is exact in positive degrees by faithfully flat descent.
+	% \end{proof}
+	% The lemma completes the proof upon unwinding notation.
+	% It remains explain why \Cref{lem:main-claim} completes the argument. Choose some section of $\mathrm R^q\pi_*\mc F$, which we realize as a class $[s]$ of $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)$, and we would like to show that $s=0$.
+	% \begin{itemize}
+	% 	\item On one hand, by examining an injective resolution for $\mc F$, we find that all classes are locally trivial, so there an \'etale cover $U\to X$ such that the cohomology class $[s]|_U$ vanishes.
+	% 	\item On the other hand, because $[s]$ merely represents a class in the Zariski sheaf $\mathrm R^q\pi_*\mc F$, it is enough to show that $[s]$ vanishes on a Zariski cover.
+	% \end{itemize}
+	% Accordingly, by shrinking $X$ appropriately, we may assume that $U\to X$ is surjective, affine, and \'etale. Thus, we will be done as soon as we check that the restriction map
+	% \[\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(U_{\mathrm{\acute et}};\mc F)\]
+	% is injective. Indeed, by construction, $s$ vanishes in $\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$.
+	%
+	% It remains to show \Cref{lem:main-claim}, for which we use \Cref{thm:cech-to-derived}. The spectral sequence enters because the restriction map $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$ turns out to be identified with the natural map $E_\infty^{0q}\subseteq E_1^{0q}$ coming from the \v{C}ech-to-derived spectral sequence. We may now make spectral sequence arguments to control this quotient.
+	%
+	% For clarity, let's write out the double complex: upon choosing an injective resolution $\mc I^\bullet$ of $\mc F$, we have the following.
+	% % https://q.uiver.app/#q=WzAsMTEsWzAsMiwiXFxtYyBJXjAoVSkiXSxbMCwxLCJcXG1jIEleMShVKSJdLFswLDAsIlxcdmRvdHMiXSxbMSwxLCJcXG1jIEleMVxcbGVmdChVXntcXHRpbWVzX1gyfVxccmlnaHQpIl0sWzIsMSwiXFxtYyBJXjFcXGxlZnQoVV57XFx0aW1lc19YM31cXHJpZ2h0KSJdLFsxLDAsIlxcdmRvdHMiXSxbMiwwLCJcXHZkb3RzIl0sWzMsMSwiXFxjZG90cyJdLFszLDIsIlxcY2RvdHMiXSxbMSwyLCJcXG1jIEleMFxcbGVmdChVXntcXHRpbWVzX1gyfVxccmlnaHQpIl0sWzIsMiwiXFxtYyBJXjBcXGxlZnQoVV57XFx0aW1lc19YM31cXHJpZ2h0KSJdLFswLDldLFs5LDEwXSxbMTAsOF0sWzAsMV0sWzEsMl0sWzksM10sWzMsNV0sWzEwLDRdLFs0LDZdLFs0LDddLFsxLDNdLFszLDRdXQ==&macro_url=https%3A%2F%2Fraw.githubusercontent.com%2FdFoiler%2Fnotes%2Fmaster%2Fnir.tex
+	% \[\begin{tikzcd}[cramped]
+	% 	\vdots & \vdots & \vdots & \\
+	% 	{\mc I^1(U)} & {\mc I^1\left(U^{\times_X2}\right)} & {\mc I^1\left(U^{\times_X3}\right)} & \cdots \\
+	% 	{\mc I^0(U)} & {\mc I^0\left(U^{\times_X2}\right)} & {\mc I^0\left(U^{\times_X3}\right)} & \cdots
+	% 	\arrow[from=2-1, to=1-1]
+	% 	\arrow[from=2-1, to=2-2]
+	% 	\arrow[from=2-2, to=1-2]
+	% 	\arrow[from=2-2, to=2-3]
+	% 	\arrow[from=2-3, to=1-3]
+	% 	\arrow[from=2-3, to=2-4]
+	% 	\arrow[from=3-1, to=2-1]
+	% 	\arrow[from=3-1, to=3-2]
+	% 	\arrow[from=3-2, to=2-2]
+	% 	\arrow[from=3-2, to=3-3]
+	% 	\arrow[from=3-3, to=2-3]
+	% 	\arrow[from=3-3, to=3-4]
+	% \end{tikzcd}\]
+	% For example, taking vertical cohomology first gives $E_1^{pq}=\mathrm H^q(U^{\times_Xp+1};\mc F)$. For example, we conclude $E_\infty^{0q}=E_1^{0q}=\mathrm H^q(U_{\mathrm{\acute et}};\mc F)$.
+	%
+	% To identify $E_\infty^{0q}$ with $\mathrm H^q(X_{\mathrm{\acute et}};\mc F)$, we must show that $E_\infty^{rs}=0$ whenever $r+s=q$. Note that an induction on $q$ allows us to assume $E_1^{rs}=0$ for $s\in\{1,2,\ldots,q-1\}$. Thus, it only remains to handle $E_\infty^{q0}$. In fact, we will show $E_2^{r0}=0$ for $r>0$. Well, these groups arise from the cohomology of
+	% \[0\to\Gamma(U;\mc F)\to\Gamma\left(U^{\times_X2};\mc F\right)\to\Gamma\left(U^{\times_X3};\mc F\right)\to\cdots.\]
+	% Unwinding, one finds that this is exactly the exact sequence of \'etale descent: identify $U\to X$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $A$, and the above sequence is
+	% \[0\to M\otimes_AB\to M\otimes_AB^{\otimes_A2}\to\cdots,\]
+	% which is exact in positive degrees by faithfully flat descent.
+\end{proof}
+
+\section{Proof without Spectral Sequences}
+We now rewrite the first proof so as not to use spectral sequences. One should expect this to be possible because we are really only ever using ``degenerate'' cases of the spectral sequences, in which they are basically concentrated in a single row or column.
+
+Before starting, here is an outline of the argument.
+\begin{enumerate}
+	\item By arguing with injective resolutions directly, one can reduce to an affine vanishing criterion.
+	\item Descent provides the vanishing of certain \v{C}ech cohomology groups.
+	\item One can dimension-shift with the vanishing of these cohomology groups to complete the proof.
+\end{enumerate}
+\begin{proof}[Proof of \Cref{thm:main}]
+	We will follow the same general outline, so our first step is to reduce to an affine situation. Roughly speaking, the plan will be to show that an injective resolution of $\mc F$ continues to be an injective resolution upon hitting it with $\pi_*\colon\op{Sh}(X_{\mathrm{\acute et}})\to\op{Sh}(X_{\mathrm{Zar}})$.
+	\begin{lemma}
+		Fix an \'etale sheaf $\mc F$ on a scheme $X$. Suppose that $\mathrm H^q(U_{\mathrm{\acute et}};\mc F)=0$ for all affine \'etale $U\to X$ and all induces $q>0$. Then the restriction map
+		\[\mathrm H^q(X_{\mathrm{\acute et}};\mc F)\to\mathrm H^q(X_{\mathrm{Zar}};\mc F)\]
+		is an isomorphism.
+	\end{lemma}
+	\begin{proof}
+		Let $\pi_*\colon\op{Sh}(X_{\mathrm{\acute et}})\to\op{Sh}(X_{\mathrm{Zar}})$ be the natural restriction map. Given an injective resolution $\mc I^\bullet$ of $\mc F$, it is enough to show that $\pi_*\mc I^\bullet$ continues to be an injective resolution of $\pi_*\mc F$. Because $\pi_*$ admits the exact left adjoint $\pi^{-1}$, we see $\pi_*$ preserves injectives.
+
+		It remains to show that $\pi_*\mc I^\bullet$ is exact. Because affine objects form a base of the Zariski topology, it is enough to show exactness of the complex $\pi_*\mc I^\bullet(U)$ for each Zariski open $U\subseteq X$. But
+		\[\pi_*\mc I^\bullet(U)=\mc I^\bullet(U),\]
+		so exactness follows from the hypothesis.
+	\end{proof}
+	It remains to show that \'etale cohomology of quasicoherent sheaves on affine schemes vanishes. Once again, we will eventually reduce to a \v{C}ech cohomology calculation. However, without access to the \v{C}ech-to-derived spectral sequence, we will have to do some extra work.
+
+	Recall that the proof that $\mathrm H^q(U_{\mathrm{Zar}};\mc F)=0$ essentially does dimension-shifting starting from $q=1$. We will imitate this approach.\footnote{Here is another way to motivate dimension-shifting: the \v{C}ech-to-derived spectral sequence argument requires us to induct on $q$ to handle larger and larger parts of the spectral sequence. The ``hands-on'' version of such an induction is dimension-shifting.}
+	\begin{lemma} \label{lem:h1-vanishing-qcoh}
+		Fix a quasicoherent sheaf $\mc F$ on a scheme $X$. For any exact sequence
+		\[0\to\mc F\to\mc G\to\mc H\to0\]
+		of \'etale sheaves, the sequence
+		\[0\to\mc F(U)\to\mc G(U)\to\mc H(U)\to0\]
+		is exact for any affine \'etale $U\to X$.
+	\end{lemma}
+	\begin{proof}
+		Left-exactness is formal, so we just need surjectivity on the right. Choose $h\in\mc H(U)$, which we would like to lift to $\mc G(U)$. The surjectivity of $\mc G\to\mc H$ allows us to find an \'etale cover $V\to U$ such that $h|_V$ lifts to $g\in\mc G(V)$. By replacing $V$ with the disjoint union of an affine refinement, we may assume that $V\to U$ is surjective, affine, and \'etale.
+
+		We now adjust $g$ so that it descends to $\mc G(U)$. To this end, we will chase around the following diagram.
+		% https://q.uiver.app/#q=WzAsMTIsWzAsMCwiMCJdLFsxLDAsIlxcY2hlY2sgQ14wKFxce1ZcXHRvIFVcXH07XFxtYyBGKSJdLFsxLDEsIlxcY2hlY2sgQ14xKFxce1ZcXHRvIFVcXH07XFxtYyBGKSJdLFsxLDIsIlxcY2hlY2sgQ14yKFxce1ZcXHRvIFVcXH07XFxtYyBGKSJdLFsyLDAsIlxcY2hlY2sgQ14wKFxce1ZcXHRvIFVcXH07XFxtYyBHKSJdLFsyLDEsIlxcY2hlY2sgQ14xKFxce1ZcXHRvIFVcXH07XFxtYyBHKSJdLFsyLDIsIlxcY2hlY2sgQ14yKFxce1ZcXHRvIFVcXH07XFxtYyBHKSJdLFswLDEsIjAiXSxbMCwyLCIwIl0sWzMsMCwiXFxjaGVjayBDXjAoXFx7VlxcdG8gVVxcfTtcXG1jIEgpIl0sWzMsMSwiXFxjaGVjayBDXjEoXFx7VlxcdG8gVVxcfTtcXG1jIEgpIl0sWzMsMiwiXFxjaGVjayBDXjEoXFx7VlxcdG8gVVxcfTtcXG1jIEgpIl0sWzAsMV0sWzEsNF0sWzcsMl0sWzgsM10sWzIsNV0sWzMsNl0sWzEsMl0sWzIsM10sWzQsNV0sWzUsNl0sWzQsOV0sWzUsMTBdLFs2LDExXSxbOSwxMF0sWzEwLDExXV0=&macro_url=https%3A%2F%2Fraw.githubusercontent.com%2FdFoiler%2Fnotes%2Fmaster%2Fnir.tex
+		\[\begin{tikzcd}[cramped]
+			0 & {\check C^0(\{V\to U\};\mc F)} & {\check C^0(\{V\to U\};\mc G)} & {\check C^0(\{V\to U\};\mc H)} \\
+			0 & {\check C^1(\{V\to U\};\mc F)} & {\check C^1(\{V\to U\};\mc G)} & {\check C^1(\{V\to U\};\mc H)} \\
+			0 & {\check C^2(\{V\to U\};\mc F)} & {\check C^2(\{V\to U\};\mc G)} & {\check C^1(\{V\to U\};\mc H)}
+			\arrow[from=1-1, to=1-2]
+			\arrow[from=1-2, to=1-3]
+			\arrow[from=1-2, to=2-2]
+			\arrow[from=1-3, to=1-4]
+			\arrow[from=1-3, to=2-3]
+			\arrow[from=1-4, to=2-4]
+			\arrow[from=2-1, to=2-2]
+			\arrow[from=2-2, to=2-3]
+			\arrow[from=2-2, to=3-2]
+			\arrow[from=2-3, to=2-4]
+			\arrow[from=2-3, to=3-3]
+			\arrow[from=2-4, to=3-4]
+			\arrow[from=3-1, to=3-2]
+			\arrow[from=3-2, to=3-3]
+			\arrow[from=3-3, to=3-4]
+		\end{tikzcd}\]
+		Here, the rows are exact, and the columns are given by the \v{C}ech resolution. For $g\in\check C^0(\{V\to U\};\mc G)$ to descend to $\mc G(U)$, its differential $\op{pr}_1g-\op{pr}_2g$ must vanish in $\check C^1(\{V\to U\};\mc G)$. Observe that we may freely adjust $g$ by $\mc F(V)$, so it is enough to show that
+		\[\op{pr}_1g-\op{pr}_2g\stackrel?\in\im\left(\check C^0(\{V\to U\};\mc F)\to\check C^1(\{V\to U\};\mc G)\right).\]
+		To start, because $h$ already descends to $\mc H(U)$, we know that $\op{pr}_1g-\op{pr}_2g$ vanishes in $\check C^1(\{V\to U\};\mc H)$ and is thus in the image from $\check C^1(\{V\to U\};\mc F)$. In fact, $\op{pr}_1g-\op{pr}_2g$ vanishes in $\check C^2(\{V\to U\};\mc G)$ (because we have a complex), so exactness implies that the pre-image of $\op{pr}_1g-\op{pr}_2g$ in $\check C^1(\{V\to U\};\mc F)$ is a $1$-cocycle!
+
+		Here is our key input.
+		\begin{lemma} \label{lem:apply-descent}
+			Fix a quasicoherent sheaf $\mc F$ on a scheme $X$ and an index $q>0$. For any surjective \'etale cover $V\to U$ of affine \'etale objects over $X$, we have
+			\[\check{\mathrm H}^q(\{V\to U\};\mc F)=0.\]
+		\end{lemma}
+		\begin{proof}
+			This is descent. Identify $V\to U$ with $\Spec B\to\Spec A$, where $A\to B$ is faithfully flat. Then $\mc F=\widetilde M$ for some $A$-module $M$. Upon unwinding the \v{C}ech complex, we find that it is exactly the truncated complex appearing in \Cref{lem:descent}, so we are done.
+		\end{proof}
+		Thus, the $1$-cocycle $\op{pr}_1g-\op{pr}_2g\in\check C^1(\{V\to U\};\mc F)$ is actually in the image from $\check C^0(\{V\to U\};\mc F)$, as desired. This completes the proof of \Cref{lem:h1-vanishing-qcoh}.
+	\end{proof}
+	\begin{remark} \label{rem:weaker-qcoh}
+		The proof shows that one can weaken the hypothesis from $\mc F$ being quasicoherent to merely the cohomological criterion $\check{\mathrm H}^1(\{V\to U\};\mc F)=0$ for all surjective \'etale covers $V\to U$ of affine objects.
+	\end{remark}
+	Here is an indication that we have made some progress: by choosing $\mc G$ injective and taking the long exact sequence, we have shown $\mathrm H^1(U_{\mathrm{\acute et}};\mc F)=0$ for affine \'etale $U\to X$. To get the higher degrees, we apply a dimension-shifting argument. This is slightly tricky, as we now explain. Start with an exact sequence
+	\[0\to\mc F\to\mc G\to\mc H\to0\]
+	in which $\mc G$ is injective. However, there is no reason to assume that $\mc H$ is quasicoherent, so one cannot immediately induct. Instead, we take inspiration from \Cref{rem:weaker-qcoh} and pass to a weaker cohomological condition.
+	\begin{definition}
+		Fix an \'etale sheaf $\mc F$ on a scheme $X$. Then $\mc F$ is \textit{affine-\v{C}ech acyclic} if and only if $\check{\mathrm H^q}(\{V\to U\};\mc F)=0$ for all $q>0$ and all surjective \'etale covers $V\to U$ of affine objects.
+	\end{definition}
+	\begin{example} \label{ex:injective-to-cech-acyclic}
+		Injective sheaves $\mc I$ are \v{C}ech acyclic and thus affine-\v{C}ech acyclic. (This is an input to \Cref{thm:cech-to-derived}.) Here is a quick explanation. The embedding $\mc I\into\prod_{\iota\colon\overline x\into X}\iota_{\overline x*}\mc I_{\overline x}$ splits because $\mc I$ is injective, so we may assume $\mc I$ takes the form $\iota_{\overline x*}\mc I_{\overline x}$. Then $\check C^\bullet(\{V\to U\};\iota_{\overline x*}\mc I_{\overline x})=\check C^\bullet(\{V_{\overline x}\to U_{\overline x}\};\mc I_{\overline x})$, so we have reduced to the case where $V\to U$ is a covering of sets of (geometric) points. Exactness of the complex now follows because $V_{\overline x}\to U_{\overline x}$ admits a section.
+	\end{example}
+	\begin{example}
+		Quasicoherent sheaves are affine-\v{C}ech acyclic by \Cref{lem:apply-descent}. Observe that this was already an ingredient in our first proof of \Cref{thm:main}.
+	\end{example}
+	\begin{remark}
+		It may appear that we are dealing with rather restrictive covers, but they are general enough for our purposes. Indeed, we can refine any \'etale cover of $U$ into a finite cover by affine objects (because $U$ is quasicompact), and taking the disjoint union yields a surjective \'etale cover $V\to U$ with $V$ affine. We have already interfaced with this idea in the proofs of \Cref{lem:to-inj,lem:h1-vanishing-qcoh}.
+	\end{remark}
+	The following lemma enables us to do dimension-shifting.
+	\begin{lemma} \label{lem:get-more-acyclic}
+		Fix a short exact sequence
+		\[0\to\mc F\to\mc G\to\mc H\to0\]
+		of \'etale sheaves on a scheme $X$. If $\mc F$ and $\mc G$ are both affine-\v{C}ech acyclic, then $\mc H$ is as well.
+	\end{lemma}
+	\begin{proof}
+		Choose a cover $V\to U$ of interest. By the long exact sequence, it is enough to show that
+		\[0\to\check C^\bullet(\{V\to U\};\mc F)\to\check C^\bullet(\{V\to U\};\mc G)\to\check C^\bullet(\{V\to U\};\mc H)\to0\]
+		is exact. Well, the individual terms of this sequence look like
+		\[0\to\Gamma\left(V^{\times_Uq+1};\mc F\right)\to\Gamma\left(V^{\times_Uq+1};\mc G\right)\to\Gamma\left(V^{\times_Uq+1};\mc H\right)\to0.\]
+		The result now follows from \Cref{rem:weaker-qcoh}; indeed, powers of $V$ are affine.
+	\end{proof}
+	We are now ready to execute our dimension-shifting. By \Cref{lem:apply-descent}, it is enough to show that any affine-\v{C}ech acyclic \'etale sheaf $\mc F$ satisfies $\mathrm H^q(U_{\mathrm{\acute et}};\mc F)=0$ for all affine \'etale $U\to X$. We will induct on $q$. Choose an exact sequence
+	\[0\to\mc F\to\mc G\to\mc H\to0\]
+	in which $\mc G$ is injective. The case of $q=1$ now follows by \Cref{rem:weaker-qcoh}. For the induction, note \Cref{ex:injective-to-cech-acyclic} implies $\mc G$ is also affine-\v{C}ech acyclic, so $\mc H$ is also affine-\v{C}ech acyclic by \Cref{lem:get-more-acyclic}. Thus, the induction gives $\mathrm H^q(U_{\mathrm{\acute et}};\mc H)=0$, and $\mathrm H^{q+1}(U_{\mathrm{\acute et}};\mc F)=0$ follows by the long exact sequence.
+\end{proof}
+
+\end{document}
