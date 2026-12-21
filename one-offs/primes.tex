@@ -1,0 +1,91 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+
+\newcommand{\nirpdftitle}{PRIMES Project}
+\usepackage{import}
+\inputfrom{../../notes}{nir}
+\usepackage[backend=biber,
+    style=alphabetic,
+    sorting=ynt
+]{biblatex}
+\addbibresource{../bib.bib}
+\setcounter{tocdepth}{2}
+
+\pagestyle{contentpage}
+
+\title{Representation Theory and Spectral Graph Theory}
+\author{Nir Elber}
+\date{}
+\usepackage{graphicx}
+\lhead{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	We describe a project for MIT PRIMES focused on the representation theory of finite groups. I expect this to mostly be a reading project. Depending on student interest, energy, and time, we may be able to access the research frontier.
+	ChatGPT was used for literature search and to improve exposition.
+\end{abstract}
+
+\section{Background}
+The following background will be helpful.
+\begin{itemize}
+	\item Group theory: groups, subgroups, products, group homomorphisms, kernels and images, Lagrange's theorem, and group actions on sets.
+	\item Linear algebra: vector spaces, subspaces, products, linear maps, kernels and images, bases, matrices, eigen\-spaces and eigenvalues, and diagonalization.
+	\item Graph theory: vertices, edges, paths, distance, and the Laplacian.
+\end{itemize}
+It is not impossible for students to pick up background on linear algebra and graph theory as needed. All groups will be finite, and all vector spaces will be finite-dimensional over $\CC$ unless otherwise mentioned.
+
+\section{Representation Theory}
+The first part of the project requires reading about the representation theory of finite groups: Schur's lemma, Maschke's theorem, induced representations, and Frobenius reciprocity. My favorite references are \cite{telememan-rep,raskin-rep}. Later in the project, if we have time, we may want to understand the representations of the symmetric group $S_n$; one popular choice of exposition is \cite[Chapter~10]{steinberg-rep}.
+
+To introduce the project, we discuss some of these notions. We want to understand groups.
+\begin{idea}
+	Groups will be known by their actions.
+\end{idea}
+With this idea in mind, what should we have our groups act on? Linear algebra allows us to understand vector spaces, so vector spaces are a natural candidate.
+\begin{definition}[representation]
+	A \textit{representation} of a group $G$ is a vector space $V$ and a linear action of $G$ on $V$; in other words, a representation is a homomorphsm $G\to\op{GL}(V)$. %More precisely, a representation of $G$ is a homomorphism $\rho_V\colon G\to\op{GL}(V)$, where $\op{GL}(V)$ is the group of invertible linear transformations of $V$.
+	%A \textit{subrepresentation} is a subspace of $V$ which is preserved by the action of $G$.
+\end{definition}
+\begin{example} \label{ex:quotient-space-rep}
+	Let $G$ act on a finite set $S$. Define $\CC[S]$ as the vector space of functions $S\to\CC$. There is a natural representation $G\to\op{GL}(\CC[S])$ given by the formula $(g\cdot f)(s)\coloneqq f\left(g^{-1}s\right)$.
+\end{example}
+Whenever one has objects in algebra, one also wants to understand maps between them.
+\begin{definition}[homomorphism]
+	Fix representations $\rho_V\colon G\to\op{GL}(V)$ and $\rho_W\colon G\to\op{GL}(W)$. A \textit{homomorphism} $\varphi\colon V\to W$ of representations is a linear map such that, for any $g\in G$ and $v\in V$, we have
+	$\varphi(\rho_V(g)v)=\rho_W(g)\varphi(v)$.
+\end{definition}
+\begin{example}
+	Let $S_{2n}$ act on the set $\mc P_n$ of $n$-element subsets of $\{1,2,\ldots,2n\}$; \Cref{ex:quotient-space-rep} provides a representation $S_{2n}\to\op{GL}(\CC[\mc P_n])$. The ``complement'' function $w\colon\mc P_n\to\mc P_n$ given by $X\mapsto(\{1,2,\ldots,2n\}\setminus X)$ extends to a homomorphism $T\colon\CC[\mc P_n]\to\CC[\mc P_n]$.
+\end{example}
+\begin{ques} \label{ques:eigens-of-intertwiner}
+	What are the eigenvalues of $T$ acting on $\CC[\mc P_n]$? Can one find an interesting eigenbasis?
+\end{ques}
+In this case, it is not too hard to use the methods of linear algebra to directly compute the eigenvalues of $T$. The goal of the project is to understand generalizations of \Cref{ques:eigens-of-intertwiner}. Here are some (but not all) directions I am interested in pursuing.
+\begin{enumerate}
+	\item Other operators: can one define homomorphisms $\CC[\mc P_n]\to\CC[\mc P_n]$? What do they all look like?
+	\item Other representations: one can think of $\mc P_n$ as the set of ordered partitions $(A,B)$ of $\{1,2,\ldots,2n\}$ into two subsets of equal size. (Why?) What happens if we want to partition $\{1,2,\ldots,3n\}$ into three equal sets?
+	\item Other groups: the action of $S_{2n}$ on subsets is expected to be analogous to the action of $S_{n}\ltimes\{\pm1\}^n$ on the ``$n$-hypercube'' $\{\pm1\}^n$. How should one now define $T$? What are its eigenvalues?
+	\item $q$-deformation: the action of $S_{2n}$ on subsets is expected to be analogous to the action of $\op{GL}_{2n}(\ZZ/p\ZZ)$ on subspaces of $(\ZZ/p\ZZ)^{2n}$. What does the story look like now?
+\end{enumerate}
+I am most interested in pursuing the fourth question because it has certain roundabout connections to the Langlands program!
+% \begin{remark}
+% 	Many of these questions are contained in the literature; depending on student interest, we may rediscover (or read) these results. If time permits, it should be possible to obtain new proofs of old results and extend methods to new results.
+% \end{remark}
+
+\section{Graph Theory}
+We close the proposal by describing a connection to certain graphs.
+\begin{definition}
+	Define the \textit{Johnson graph} $J(2n,n)$ to have vertex set equal to the set $\mc P_n$ of $n$-element subsets of $\{1,2,\ldots,2n\}$, and two vertices $S,T\subseteq\{1,2,\ldots,2n\}$ are adjacent if and only if $\#(S\cap T)=n-1$.
+\end{definition}
+It turns out that the action of $S_{2n}$ on $\mc P_n$ extends to an action on the Johnson graph $J(2n,n)$.
+\begin{exe}
+	Show that two vertices $S,T\in J(2n,n)$ have distance $n$ if and only if $S\sqcup T=\{1,2,\ldots,2n\}$.
+\end{exe}
+Thus, the complement function $w\colon\mc P_n\to\mc P_n$ has a graph-theoretic interpretation: we are sending a vertex $S\in J(2n,n)$ to the unique vertex of distance $n$. It turns out that many of the questions in the previous section admit graph-theoretic interpretations. It would be interesting to understand when we can find graph-theoretic answers to these questions.
+
+\toctrue\printbibliography[heading=bibintoc]\tocfalse
+
+\end{document}
